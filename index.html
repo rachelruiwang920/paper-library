@@ -56,6 +56,13 @@
         <div id="paperList" class="paper-list"></div>
       </aside>
       <main class="content" id="detail"></main>
+      <aside class="category-sidebar" aria-label="文献分类">
+        <div class="sidebar-head">
+          <span>文献分类</span>
+          <span>方向筛选</span>
+        </div>
+        <div id="categoryList" class="category-list"></div>
+      </aside>
     </div>
   </div>
 
@@ -80,6 +87,24 @@
         <div class="field">
           <label for="f-authors">Authors · 作者</label>
           <input id="f-authors" name="authors" type="text">
+        </div>
+        <div class="field">
+          <label for="f-category">研究方向 · Category</label>
+          <select id="f-category" name="category">
+            <option value="">未分类</option>
+            <option value="AI">AI</option>
+            <option value="AI医学交叉">AI医学交叉</option>
+            <option value="AI算法研究">AI算法研究</option>
+            <option value="神经网络3D视觉建模方法">神经网络3D视觉建模方法</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-venueLevel">期刊级别 · Venue Level</label>
+          <input id="f-venueLevel" name="venueLevel" type="text" placeholder="如 CCF-A、JCR Q1">
+        </div>
+        <div class="field field-full">
+          <label for="f-authorIntro">第一作者介绍 · First Author Intro <span class="hint">100 字以内</span></label>
+          <textarea id="f-authorIntro" name="authorIntro" rows="2" maxlength="100" placeholder="如：XX 大学 / 机构博士生，研究方向……"></textarea>
         </div>
         <div class="field">
           <label for="f-venue">Venue / Year · 会议 / 年份</label>

@@ -6,6 +6,10 @@ const fallbackPapers = [
     title: "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis",
     authors: "Ben Mildenhall, Pratul P. Srinivasan, Matthew Tancik, Jonathan T. Barron, Ravi Ramamoorthi, Ren Ng",
     venue: "ECCV 2020",
+    venueLevel: "CCF-B",
+    category: "神经网络3D视觉建模方法",
+    authorIntro:
+      "Ben Mildenhall，UC Berkeley 博士生（论文发表时），研究方向为计算机视觉与图像处理，是 NeRF 与 LLFF 的共同第一作者之一。",
     link: "https://arxiv.org/abs/2003.08934",
     tags: ["3D 场景表示", "新视角合成", "神经渲染", "隐式神经表示", "可微体渲染"],
     problem:
@@ -38,6 +42,10 @@ const fallbackPapers = [
     authors:
       "John Jumper, Richard Evans, Alexander Pritzel, Tim Green, Michael Figurnov, Olaf Ronneberger, Kathryn Tunyasuvunakool, Russ Bates, Augustin Žídek, Anna Potapenko, Alex Bridgland, Clemens Meyer, Simon A. A. Kohl, Andrew J. Ballard, Andrew Cowie, Bernardino Romera-Paredes, Stanislav Nikolov, Rishub Jain, Jonas Adler, Trevor Back, Stig Petersen, David Reiman, Ellen Clancy, Michal Zielinski, Martin Steinegger, Michalina Pacholska, Tamas Berghammer, Sebastian Bodenstein, David Silver, Oriol Vinyals, Andrew W. Senior, Koray Kavukcuoglu, Pushmeet Kohli, Demis Hassabis",
     venue: "Nature 596, 583–589 (2021)",
+    venueLevel: "JCR Q1",
+    category: "AI医学交叉",
+    authorIntro:
+      "John Jumper，DeepMind 资深研究员，蛋白质结构预测专家，AlphaFold 主要作者，2024 年诺贝尔化学奖得主之一。",
     link: "https://doi.org/10.1038/s41586-021-03819-2",
     tags: ["蛋白质结构预测", "深度学习", "Evoformer", "MSA", "等变注意力", "CASP14"],
     problem:
@@ -74,6 +82,8 @@ const mapSteps = [
   { key: "followup", en: "Follow-up idea", zh: "后续想法" }
 ];
 
+const categories = ["AI", "AI医学交叉", "AI算法研究", "神经网络3D视觉建模方法"];
+
 const icons = {
   pencil:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
@@ -88,6 +98,7 @@ const icons = {
 const state = {
   papers: [],
   activeId: null,
+  activeCategory: "all",
   query: "",
   editingId: null,
   figureDrafts: [],
@@ -100,6 +111,7 @@ const els = {
   addButton: document.getElementById("addButton"),
   paperList: document.getElementById("paperList"),
   paperCount: document.getElementById("paperCount"),
+  categoryList: document.getElementById("categoryList"),
   detail: document.getElementById("detail"),
   modal: document.getElementById("modal"),
   modalTitle: document.getElementById("modalTitle"),
@@ -140,6 +152,9 @@ function loadPapers() {
             paper.figures = fallback.figures.map((fig) => ({ ...fig }));
           }
           paper.figures = paper.figures || [];
+          paper.category = paper.category || (fallback && fallback.category) || "";
+          paper.venueLevel = paper.venueLevel || (fallback && fallback.venueLevel) || "";
+          paper.authorIntro = paper.authorIntro || (fallback && fallback.authorIntro) || "";
           return paper;
         });
       }
@@ -188,6 +203,9 @@ function searchText(paper) {
   return [
     paper.title,
     paper.authors,
+    paper.category,
+    paper.venueLevel,
+    paper.authorIntro,
     paper.venue,
     paper.tags.join(" "),
     paper.problem,
@@ -203,11 +221,43 @@ function renderTags(tags) {
   return tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("");
 }
 
+function renderCategories() {
+  const counts = {};
+  state.papers.forEach((paper) => {
+    const key = paper.category || "__none__";
+    counts[key] = (counts[key] || 0) + 1;
+  });
+
+  const items = [
+    { label: "全部文献", key: "all", count: state.papers.length },
+    ...categories.map((name) => ({ label: name, key: name, count: counts[name] || 0 })),
+    ...(counts["__none__"]
+      ? [{ label: "未分类", key: "__none__", count: counts["__none__"] }]
+      : [])
+  ];
+
+  els.categoryList.innerHTML = items
+    .map(
+      (item) => `
+        <button class="category-item${state.activeCategory === item.key ? " active" : ""}" type="button" data-category="${escapeHtml(item.key)}">
+          <span class="category-name">${escapeHtml(item.label)}</span>
+          <span class="category-count">${item.count}</span>
+        </button>
+      `
+    )
+    .join("");
+}
+
 function renderList() {
   const query = state.query.trim().toLowerCase();
-  const filtered = state.papers.filter((paper) =>
-    query ? searchText(paper).includes(query) : true
-  );
+  const filtered = state.papers.filter((paper) => {
+    const matchQuery = query ? searchText(paper).includes(query) : true;
+    let matchCategory = true;
+    if (state.activeCategory === "all") matchCategory = true;
+    else if (state.activeCategory === "__none__") matchCategory = !paper.category;
+    else matchCategory = paper.category === state.activeCategory;
+    return matchQuery && matchCategory;
+  });
   els.paperCount.textContent = `${filtered.length} / ${state.papers.length} 篇`;
 
   if (!filtered.length) {
@@ -223,7 +273,7 @@ function renderList() {
         <div class="paper-item${active}" data-id="${escapeHtml(paper.id)}">
           <button class="paper-select" type="button" data-id="${escapeHtml(paper.id)}">
             <span class="paper-item-title">${escapeHtml(paper.title)}</span>
-            <span class="paper-item-meta">${escapeHtml(paper.venue || "未标注出处")}</span>
+            <span class="paper-item-meta">${escapeHtml(paper.venue || "未标注出处")}${paper.category ? " · " + escapeHtml(paper.category) : ""}</span>
             <span class="tags">${renderTags(paper.tags)}</span>
           </button>
           <button class="paper-delete" type="button" data-delete="${escapeHtml(paper.id)}" aria-label="删除 ${escapeHtml(paper.title)}" title="删除">
@@ -308,8 +358,11 @@ function renderDetail() {
         <div class="eyebrow">PAPER</div>
         <h1 class="detail-title">${escapeHtml(paper.title)}</h1>
         <p class="authors">${escapeHtml(paper.authors || "未填写作者")}</p>
+        ${paper.authorIntro ? `<p class="author-intro">第一作者 · ${escapeHtml(paper.authorIntro)}</p>` : ""}
         <div class="meta-row">
           <span class="meta-item">${escapeHtml(paper.venue || "未标注出处")}</span>
+          ${paper.venueLevel ? `<span class="level-badge" data-level="${escapeHtml(paper.venueLevel)}">${escapeHtml(paper.venueLevel)}</span>` : ""}
+          ${paper.category ? `<span class="category-chip">${escapeHtml(paper.category)}</span>` : ""}
           ${link}
           <span class="detail-actions">
             <button class="btn" type="button" data-action="edit">${icons.pencil}编辑</button>
@@ -343,6 +396,7 @@ function renderDetail() {
 }
 
 function renderAll() {
+  renderCategories();
   renderList();
   renderDetail();
 }
@@ -372,6 +426,9 @@ function openModal(paper, options = {}) {
   const fields = [
     "title",
     "authors",
+    "category",
+    "venueLevel",
+    "authorIntro",
     "venue",
     "link",
     "tags",
@@ -737,6 +794,9 @@ function normalizeImported(item) {
     id: item.id || "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
     title: String(item.title || ""),
     authors: String(item.authors || ""),
+    category: String(item.category || ""),
+    venueLevel: String(item.venueLevel || ""),
+    authorIntro: String(item.authorIntro || ""),
     venue: String(item.venue || ""),
     link: normalizeLink(item.link),
     tags: normalizeTags(item.tags),
@@ -836,6 +896,14 @@ function init() {
     state.activeId = item.dataset.id;
     renderList();
     renderDetail();
+  });
+
+  els.categoryList.addEventListener("click", (event) => {
+    const item = event.target.closest("[data-category]");
+    if (!item) return;
+    state.activeCategory = item.dataset.category;
+    renderCategories();
+    renderList();
   });
 
   els.detail.addEventListener("click", (event) => {
