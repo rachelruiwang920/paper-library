@@ -21,7 +21,7 @@ paper-library/
 每篇论文包含：
 
 - 基本信息：标题、作者、会议/年份、链接、主题标签
-- 分类字段：`category`（AI / AI医学交叉 / AI算法研究 / 神经网络3D视觉建模方法）
+- 分类字段：`category`（AI / AI医学交叉 / AI算法研究 / 神经网络3D视觉建模方法 / 机器学习 / 智能体隐私保护 / 区块链 / 信息安全 / 网络通信）
 - 期刊级别：`venueLevel`（如 CCF-A、JCR Q1）
 - 第一作者介绍：`authorIntro`（100 字以内）
 - 研究地图：Problem、Contribution、Method、Evidence、Limitations、Follow-up idea

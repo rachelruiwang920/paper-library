@@ -82,7 +82,17 @@ const mapSteps = [
   { key: "followup", en: "Follow-up idea", zh: "后续想法" }
 ];
 
-const categories = ["AI", "AI医学交叉", "AI算法研究", "神经网络3D视觉建模方法"];
+const categories = [
+  "AI",
+  "AI医学交叉",
+  "AI算法研究",
+  "神经网络3D视觉建模方法",
+  "机器学习",
+  "智能体隐私保护",
+  "区块链",
+  "信息安全",
+  "网络通信"
+];
 
 const icons = {
   pencil:
@@ -246,6 +256,14 @@ function renderCategories() {
       `
     )
     .join("");
+}
+
+function renderCategoryOptions() {
+  const select = els.paperForm.elements.category;
+  if (!select) return;
+  select.innerHTML =
+    '<option value="">未分类</option>' +
+    categories.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
 }
 
 function renderList() {
@@ -1002,6 +1020,7 @@ function init() {
   });
 
   els.paperForm.addEventListener("submit", handleFormSubmit);
+  renderCategoryOptions();
   renderAll();
 }
 
