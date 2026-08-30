@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文献库 · Paper Library</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <strong>文献库</strong>
+          <span>Paper Library</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <label class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="搜索标题、作者、标签" autocomplete="off">
+        </label>
+        <button id="importButton" class="btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <path d="m17 8-5-5-5 5"/>
+            <path d="M12 3v12"/>
+          </svg>
+          上传文献
+        </button>
+        <button id="addButton" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="M12 5v14"/>
+          </svg>
+          新增论文
+        </button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar" aria-label="论文列表">
+        <div class="sidebar-head">
+          <span>论文列表</span>
+          <span id="paperCount" class="count">0 篇</span>
+        </div>
+        <div id="paperList" class="paper-list"></div>
+      </aside>
+      <main class="content" id="detail"></main>
+    </div>
+  </div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">新增论文</h2>
+        <button id="closeModal" class="icon-btn" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="modalNote" class="modal-note" hidden></div>
+      <form id="paperForm" class="form">
+        <div class="field field-full">
+          <label for="f-title">Title · 标题 <span class="required">*</span></label>
+          <input id="f-title" name="title" type="text" required>
+        </div>
+        <div class="field">
+          <label for="f-authors">Authors · 作者</label>
+          <input id="f-authors" name="authors" type="text">
+        </div>
+        <div class="field">
+          <label for="f-venue">Venue / Year · 会议 / 年份</label>
+          <input id="f-venue" name="venue" type="text">
+        </div>
+        <div class="field">
+          <label for="f-link">Link · 链接</label>
+          <input id="f-link" name="link" type="url" placeholder="https://">
+        </div>
+        <div class="field">
+          <label for="f-tags">Topic tags · 主题标签</label>
+          <input id="f-tags" name="tags" type="text" placeholder="逗号分隔">
+        </div>
+        <div class="field field-full">
+          <label for="f-problem">Problem · 研究问题</label>
+          <textarea id="f-problem" name="problem" rows="3"></textarea>
+        </div>
+        <div class="field field-full">
+          <label for="f-contribution">Contribution · 核心贡献</label>
+          <textarea id="f-contribution" name="contribution" rows="3"></textarea>
+        </div>
+        <div class="field field-full">
+          <label for="f-method">Method · 方法与关键设计</label>
+          <textarea id="f-method" name="method" rows="4"></textarea>
+        </div>
+        <div class="field field-full">
+          <label for="f-evidence">Evidence · 实验证据</label>
+          <textarea id="f-evidence" name="evidence" rows="4"></textarea>
+        </div>
+        <div class="field field-full">
+          <label for="f-limitations">Limitations · 局限</label>
+          <textarea id="f-limitations" name="limitations" rows="3"></textarea>
+        </div>
+        <div class="field field-full">
+          <label for="f-followup">Follow-up idea · 后续想法</label>
+          <textarea id="f-followup" name="followup" rows="3"></textarea>
+        </div>
+        <div class="field field-full">
+          <label for="f-backward">Backward citations to check · 需回溯的引用</label>
+          <textarea id="f-backward" name="backward" rows="3"></textarea>
+        </div>
+        <div class="field field-full">
+          <label for="f-forward">Forward citations to check · 值得追踪的后续引用</label>
+          <textarea id="f-forward" name="forward" rows="3"></textarea>
+        </div>
+        <div class="field field-full figures-field">
+          <label>Key Figures · 关键图</label>
+          <div id="figureList" class="figure-list"></div>
+          <div class="figure-add">
+            <button id="addFigureButton" class="btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <path d="m21 15-5-5L5 21"/>
+              </svg>
+              添加图片
+            </button>
+            <input id="figureFileInput" type="file" accept="image/*" multiple hidden>
+            <span class="figure-hint">长边超过 1600px 会自动压缩，以节省本地空间</span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="cancelButton" class="btn" type="button">取消</button>
+          <button class="btn btn-primary" type="submit">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="importModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel modal-panel-narrow">
+      <div class="modal-head">
+        <h2>上传文献</h2>
+        <button id="closeImport" class="icon-btn" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="import-body">
+        <p class="import-hint">支持 PDF、TXT、Markdown 或文献 JSON；导入后自动生成可编辑的文献草稿。</p>
+        <label id="dropZone" class="drop-zone" for="importFile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <path d="m17 8-5-5-5 5"/>
+            <path d="M12 3v12"/>
+          </svg>
+          <strong>选择或拖入文献文件</strong>
+          <span>PDF 会先提取文字，再自动提取标题、作者、摘要与关键点</span>
+        </label>
+        <input id="importFile" type="file" accept=".pdf,.txt,.md,.markdown,.json,application/pdf,text/plain,application/json" hidden>
+        <div id="importStatus" class="import-status" hidden></div>
+        <div class="form-actions">
+          <button id="cancelImport" class="btn" type="button">取消</button>
+          <button id="parseImport" class="btn btn-primary" type="button">开始解析</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <div class="lightbox-backdrop" data-close></div>
+    <div class="lightbox-content">
+      <button id="closeLightbox" class="icon-btn lightbox-close" type="button" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
+      <img id="lightboxImage" alt="">
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <script src="vendor/pdf.min.js"></script>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
